@@ -16,26 +16,27 @@ export APPTAINER_BINDPATH='/afs,/cvmfs,/cvmfs/grid.cern.ch/etc/grid-security:/et
 #      If you try to run this, you will have a bad time     #
 #############################################################
 
-cd /afs/cern.ch/cms/PPD/PdmV/work/McM/submit/NPS-BBDM-RunIII2024Summer24DRPremix/
+cd /afs/cern.ch/cms/PPD/PdmV/work/McM/submit/NPS-RunIII2024Summer24NanoAODv15-01155/
 
 # Make voms proxy
 voms-proxy-init --voms cms --out $(pwd)/voms_proxy.txt --hours 4
 export X509_USER_PROXY=$(pwd)/voms_proxy.txt
 
 
-# Dump actual test code to a NPS-BBDM-RunIII2024Summer24DRPremix_test.sh file that can be run in Singularity
-cat <<'EndOfTestFile' > NPS-BBDM-RunIII2024Summer24DRPremix_test.sh
+# Dump actual test code to a NPS-RunIII2024Summer24NanoAODv15-01155_test.sh file that can be run in Singularity
+cat <<'EndOfTestFile' > NPS-RunIII2024Summer24NanoAODv15-01155_test.sh
 #!/bin/bash
 
 export SCRAM_ARCH=el8_amd64_gcc12
 
 source /cvmfs/cms.cern.ch/cmsset_default.sh
-if [ -r CMSSW_14_0_21/src ] ; then
-  echo release CMSSW_14_0_21 already exists
+echo $HOSTNAME
+if [ -r CMSSW_15_0_22/src ] ; then
+  echo release CMSSW_15_0_22 already exists
 else
-  scram p CMSSW CMSSW_14_0_21
+  scram p CMSSW CMSSW_15_0_22
 fi
-cd CMSSW_14_0_21/src
+cd CMSSW_15_0_22/src
 eval `scram runtime -sh`
 
 mv ../../Configuration .
@@ -49,24 +50,26 @@ cd ../..
 # Event efficiency: `efficiency - (2 * efficiency_error)`: `1 - (2 * 0)` = 1
 # Input events: `int(output_events / event_efficiency)`: `int(100 / 1)` = 100
 # Time per event (s): Computed adding all the time_per_event values on every sequence
-# Time per event (s): 36
-# Target input events: 100
-# Target output events: 100
+# Time per event (s): 1
+# Initial target input events: 100
+# Initial target output events: 100
+# Validation runtime will not run for long enough than expected, extending the time
+# Target input events changed to: `minimum_runtime / time_per_event * number_of_threads`: `600 / 1 * 1` = 600
+# Target output events changed to: `target_input_events * event_efficiency`: `600 * 1` = 600
+# Final target input events: 600
+# Final target output events: 600
 # This validation will be computed based on the target output events!
-EVENTS=100
+EVENTS=600
 
 
 # cmsDriver command
-cmsDriver.py  --era Run3_2024 --customise Configuration/DataProcessing/Utils.addMonitoring --procModifiers premix_stage2 --datamix PreMix --step DIGI,DATAMIX,L1,DIGI2RAW,HLT:2024v14 --geometry DB:Extended --conditions 140X_mcRun3_2024_realistic_v26 --datatier GEN-SIM-RAW --eventcontent PREMIXRAW --python_filename NPS-BBDM-RunIII2024Summer24DRPremix_1_cfg.py --fileout file:NPS-BBDM-RunIII2024Summer24DRPremix_0.root --filein file:NPS-BBDM-RunIII2024Summer24GS.root --number 100 --number_out 100 --pileup_input "dbs:/Neutrino_E-10_gun/RunIIISummer24PrePremix-Premixlib2024_140X_mcRun3_2024_realistic_v26-v1/PREMIX" --no_exec --mc || exit $? ;
+cmsDriver.py  --scenario pp --era Run3_2024_FastSim --customise Configuration/DataProcessing/Utils.addMonitoring --step NANO --conditions 150X_mcRun3_2024_realistic_v2 --datatier NANOAODSIM --eventcontent NANOEDMAODSIM1 --python_filename NPS-RunIII2024Summer24NanoAODv15-01155_1_cfg.py --fileout file:NPS-RunIII2024Summer24NanoAODv15-01155.root --filein "dbs:/BBDM-2HDMa-5f_TuneCP5_13p6TeV_madgraph-pythia8/RunIII2024Summer24MiniAODv6-FSMiniv6_150X_mcRun3_2024_realistic_v2-v2/MINIAODSIM" --number 600 --number_out 600 --fast --no_exec --mc || exit $? ;
 
-# cmsDriver command
-cmsDriver.py  --era Run3_2024 --customise Configuration/DataProcessing/Utils.addMonitoring --step RAW2DIGI,L1Reco,RECO,RECOSIM --geometry DB:Extended --conditions 140X_mcRun3_2024_realistic_v26 --datatier AODSIM --eventcontent AODSIM --python_filename NPS-BBDM-RunIII2024Summer24DRPremix_2_cfg.py --fileout file:NPS-BBDM-RunIII2024Summer24DRPremix.root --filein file:NPS-BBDM-RunIII2024Summer24DRPremix_0.root --number 100 --number_out 100 --no_exec --mc || exit $? ;
-
-# End of NPS-BBDM-RunIII2024Summer24DRPremix_test.sh file
+# End of NPS-RunIII2024Summer24NanoAODv15-01155_test.sh file
 EndOfTestFile
 
 # Make file executable
-chmod +x NPS-BBDM-RunIII2024Summer24DRPremix_test.sh
+chmod +x NPS-RunIII2024Summer24NanoAODv15-01155_test.sh
 
 if [ -e "/cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/el8:amd64" ]; then
   CONTAINER_NAME="el8:amd64"
@@ -77,4 +80,4 @@ else
   exit 1
 fi
 export SINGULARITY_CACHEDIR="/tmp/$(whoami)/singularity"
-singularity run --no-home /cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/$CONTAINER_NAME $(echo $(pwd)/NPS-BBDM-RunIII2024Summer24DRPremix_test.sh)
+singularity run --no-home /cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/$CONTAINER_NAME $(echo $(pwd)/NPS-RunIII2024Summer24NanoAODv15-01155_test.sh)

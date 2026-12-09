@@ -16,32 +16,27 @@ export APPTAINER_BINDPATH='/afs,/cvmfs,/cvmfs/grid.cern.ch/etc/grid-security:/et
 #      If you try to run this, you will have a bad time     #
 #############################################################
 
-cd /afs/cern.ch/cms/PPD/PdmV/work/McM/submit/NPS-BBDM-RunIII2024Summer24GS/
+cd /afs/cern.ch/cms/PPD/PdmV/work/McM/submit/NPS-RunIII2024Summer24MiniAODv6-01155/
 
 # Make voms proxy
 voms-proxy-init --voms cms --out $(pwd)/voms_proxy.txt --hours 4
 export X509_USER_PROXY=$(pwd)/voms_proxy.txt
 
-# Download fragment from McM
-# curl -s -k https://cms-pdmv-prod.web.cern.ch/mcm/public/restapi/requests/get_fragment/NPS-BBDM-RunIII2024Summer24GS --retry 3 --create-dirs -o Configuration/GenProduction/python/NPS-BBDM-RunIII2024Summer24GS-fragment.py
-# [ -s Configuration/GenProduction/python/NPS-BBDM-RunIII2024Summer24GS-fragment.py ] || exit $?;
 
-install -D BBDM-2HDMa-fullsim_Par-LO-5f_TuneCP5_13p6TeV_madgraph-pythia8-fragment.py Configuration/GenProduction/python/NPS-BBDM-RunIII2024Summer24GS-fragment.py
-
-
-# Dump actual test code to a NPS-BBDM-RunIII2024Summer24GS_test.sh file that can be run in Singularity
-cat <<'EndOfTestFile' > NPS-BBDM-RunIII2024Summer24GS_test.sh
+# Dump actual test code to a NPS-RunIII2024Summer24MiniAODv6-01155_test.sh file that can be run in Singularity
+cat <<'EndOfTestFile' > NPS-RunIII2024Summer24MiniAODv6-01155_test.sh
 #!/bin/bash
 
 export SCRAM_ARCH=el8_amd64_gcc12
 
 source /cvmfs/cms.cern.ch/cmsset_default.sh
-if [ -r CMSSW_14_0_22_patch1/src ] ; then
-  echo release CMSSW_14_0_22_patch1 already exists
+echo $HOSTNAME
+if [ -r CMSSW_15_0_19_patch2/src ] ; then
+  echo release CMSSW_15_0_19_patch2 already exists
 else
-  scram p CMSSW CMSSW_14_0_22_patch1
+  scram p CMSSW CMSSW_15_0_19_patch2
 fi
-cd CMSSW_14_0_22_patch1/src
+cd CMSSW_15_0_19_patch2/src
 eval `scram runtime -sh`
 
 mv ../../Configuration .
@@ -52,24 +47,29 @@ cd ../..
 # Minimum validation runtime: 600s
 # Output events to run for the validation job (from application's setting): 100
 # Event efficiency: Computed using the request efficiency and its error.
-# Event efficiency: `efficiency - (2 * efficiency_error)`: `1 - (2 * 0.1)` = 0.8
-# Input events: `int(output_events / event_efficiency)`: `int(100 / 0.8)` = 125
+# Event efficiency: `efficiency - (2 * efficiency_error)`: `1 - (2 * 0)` = 1
+# Input events: `int(output_events / event_efficiency)`: `int(100 / 1)` = 100
 # Time per event (s): Computed adding all the time_per_event values on every sequence
-# Time per event (s): 9.98
-# Target input events: 125
-# Target output events: 100
+# Time per event (s): 1
+# Initial target input events: 100
+# Initial target output events: 100
+# Validation runtime will not run for long enough than expected, extending the time
+# Target input events changed to: `minimum_runtime / time_per_event * number_of_threads`: `600 / 1 * 1` = 600
+# Target output events changed to: `target_input_events * event_efficiency`: `600 * 1` = 600
+# Final target input events: 600
+# Final target output events: 600
 # This validation will be computed based on the target output events!
-EVENTS=100
+EVENTS=600
 
 
 # cmsDriver command
-cmsDriver.py Configuration/GenProduction/python/NPS-BBDM-RunIII2024Summer24GS-fragment.py --eventcontent RAWSIM --customise Configuration/DataProcessing/Utils.addMonitoring --datatier GEN-SIM --conditions 140X_mcRun3_2024_realistic_v26 --beamspot DBrealistic --customise_commands "process.source.numberEventsInLuminosityBlock = cms.untracked.uint32(5)" --step GEN,SIM --geometry DB:Extended --era Run3_2024 --python_filename NPS-BBDM-RunIII2024Summer24GS_1_cfg.py --fileout file:NPS-BBDM-RunIII2024Summer24GS.root --number 100 --number_out 100 --no_exec --mc || exit $? ;
+cmsDriver.py  --eventcontent MINIAODSIM1 --customise Configuration/DataProcessing/Utils.addMonitoring --datatier MINIAODSIM --conditions 150X_mcRun3_2024_realistic_v2 --step PAT --geometry DB:Extended --era Run3_2024_FastSim --python_filename NPS-RunIII2024Summer24MiniAODv6-01155_1_cfg.py --fileout file:NPS-RunIII2024Summer24MiniAODv6-01155.root --filein file:NPS-RunIII2024Summer24FSGenPremix-00047.root --number 600 --number_out 600 --fast --no_exec --mc || exit $? ;
 
-# End of NPS-BBDM-RunIII2024Summer24GS_test.sh file
+# End of NPS-RunIII2024Summer24MiniAODv6-01155_test.sh file
 EndOfTestFile
 
 # Make file executable
-chmod +x NPS-BBDM-RunIII2024Summer24GS_test.sh
+chmod +x NPS-RunIII2024Summer24MiniAODv6-01155_test.sh
 
 if [ -e "/cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/el8:amd64" ]; then
   CONTAINER_NAME="el8:amd64"
@@ -80,4 +80,4 @@ else
   exit 1
 fi
 export SINGULARITY_CACHEDIR="/tmp/$(whoami)/singularity"
-singularity run --no-home /cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/$CONTAINER_NAME $(echo $(pwd)/NPS-BBDM-RunIII2024Summer24GS_test.sh)
+singularity run --no-home /cvmfs/unpacked.cern.ch/registry.hub.docker.com/cmssw/$CONTAINER_NAME $(echo $(pwd)/NPS-RunIII2024Summer24MiniAODv6-01155_test.sh)

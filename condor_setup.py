@@ -71,7 +71,7 @@ print("===> Log files directory: ", output_log_path)
 print()
 
 for key in gridpackList.models:
-    if key == "bbdm":
+    if key == "2hdma":
         for gridpack in gridpackList.models[key]:
             DirName = gridpack.split("/")[-1].split("_")
             DirName = ( DirName[0]+ "_" + DirName[1] + "_" + DirName[2] + "_" + DirName[3] + "_" + DirName[4] + "_" + DirName[5])
