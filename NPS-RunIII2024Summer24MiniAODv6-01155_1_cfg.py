@@ -1,13 +1,14 @@
 # Auto generated configuration file
-# using:
-# Revision: 1.19
-# Source: /local/reps/CMSSW/CMSSW/Configuration/Applications/python/ConfigBuilder.py,v
-# with command line options: --era Run3_2024 --customise Configuration/DataProcessing/Utils.addMonitoring --step PAT --geometry DB:Extended --conditions 150X_mcRun3_2024_realistic_v2 --datatier MINIAODSIM --eventcontent MINIAODSIM1 --python_filename NPS-BBDM-RunIII2024Summer24MiniAODv6_1_cfg.py --fileout file:NPS-BBDM-RunIII2024Summer24MiniAODv6.root --filein file:NPS-BBDM-RunIII2024Summer24DRPremix.root --number 600 --number_out 600 --no_exec --mc
+# using: 
+# Revision: 1.19 
+# Source: /local/reps/CMSSW/CMSSW/Configuration/Applications/python/ConfigBuilder.py,v 
+# with command line options: --eventcontent MINIAODSIM1 --customise Configuration/DataProcessing/Utils.addMonitoring --datatier MINIAODSIM --conditions 150X_mcRun3_2024_realistic_v2 --step PAT --geometry DB:Extended --era Run3_2024_FastSim --python_filename NPS-RunIII2024Summer24MiniAODv6-01155_1_cfg.py --fileout file:NPS-RunIII2024Summer24MiniAODv6-01155.root --filein file:NPS-RunIII2024Summer24FSGenPremix-00047.root --number 600 --number_out 600 --fast --no_exec --mc
 import FWCore.ParameterSet.Config as cms
 
-from Configuration.Eras.Era_Run3_2024_cff import Run3_2024
+from Configuration.Eras.Era_Run3_2024_FastSim_cff import Run3_2024_FastSim
+from Configuration.Eras.Modifier_fastSim_cff import fastSim
 
-process = cms.Process('PAT',Run3_2024)
+process = cms.Process('PAT',Run3_2024_FastSim,fastSim)
 
 # import of standard configurations
 process.load('Configuration.StandardSequences.Services_cff')
@@ -15,7 +16,7 @@ process.load('SimGeneral.HepPDTESSource.pythiapdt_cfi')
 process.load('FWCore.MessageService.MessageLogger_cfi')
 process.load('Configuration.EventContent.EventContent_cff')
 process.load('SimGeneral.MixingModule.mixNoPU_cfi')
-process.load('Configuration.StandardSequences.GeometryRecoDB_cff')
+process.load('FastSimulation.Configuration.Geometries_MC_cff')
 process.load('Configuration.StandardSequences.MagneticField_cff')
 process.load('PhysicsTools.PatAlgos.slimming.metFilterPaths_cff')
 process.load('Configuration.StandardSequences.PATMC_cff')
@@ -23,13 +24,13 @@ process.load('Configuration.StandardSequences.EndOfProcess_cff')
 process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 
 process.maxEvents = cms.untracked.PSet(
-    input = cms.untracked.int32(-1),
-    output = cms.untracked.int32(-1)
+    input = cms.untracked.int32(600),
+    output = cms.untracked.int32(600)
 )
 
 # Input source
 process.source = cms.Source("PoolSource",
-    fileNames = cms.untracked.vstring('file:NPS-BBDM-RunIII2024Summer24DRPremix.root'),
+    fileNames = cms.untracked.vstring('file:NPS-RunIII2024Summer24FSGenPremix-00047.root'),
     secondaryFileNames = cms.untracked.vstring()
 )
 
@@ -67,7 +68,7 @@ process.options = cms.untracked.PSet(
 
 # Production Info
 process.configurationMetadata = cms.untracked.PSet(
-    annotation = cms.untracked.string('--era nevts:600'),
+    annotation = cms.untracked.string('--eventcontent nevts:600'),
     name = cms.untracked.string('Applications'),
     version = cms.untracked.string('$Revision: 1.19 $')
 )
@@ -84,7 +85,7 @@ process.MINIAODSIM1output = cms.OutputModule("PoolOutputModule",
     dropMetaData = cms.untracked.string('ALL'),
     eventAutoFlushCompressedSize = cms.untracked.int32(-900),
     fastCloning = cms.untracked.bool(False),
-    fileName = cms.untracked.string('file:NPS-BBDM-RunIII2024Summer24MiniAODv6.root'),
+    fileName = cms.untracked.string('file:NPS-RunIII2024Summer24MiniAODv6-01155.root'),
     outputCommands = process.MINIAODSIMEventContent.outputCommands,
     overrideBranchesSplitLevel = cms.untracked.VPSet(
         cms.untracked.PSet(
@@ -191,7 +192,7 @@ associatePatAlgosToolsTask(process)
 # customisation of the process.
 
 # Automatic addition of the customisation function from Configuration.DataProcessing.Utils
-from Configuration.DataProcessing.Utils import addMonitoring
+from Configuration.DataProcessing.Utils import addMonitoring 
 
 #call to customisation function addMonitoring imported from Configuration.DataProcessing.Utils
 process = addMonitoring(process)
@@ -201,14 +202,16 @@ process = addMonitoring(process)
 # customisation of the process.
 
 # Automatic addition of the customisation function from PhysicsTools.PatAlgos.slimming.miniAOD_tools
-from PhysicsTools.PatAlgos.slimming.miniAOD_tools import miniAOD_customizeAllMC
+from PhysicsTools.PatAlgos.slimming.miniAOD_tools import miniAOD_customizeAllMCFastSim 
 
-#call to customisation function miniAOD_customizeAllMC imported from PhysicsTools.PatAlgos.slimming.miniAOD_tools
-process = miniAOD_customizeAllMC(process)
+#call to customisation function miniAOD_customizeAllMCFastSim imported from PhysicsTools.PatAlgos.slimming.miniAOD_tools
+process = miniAOD_customizeAllMCFastSim(process)
 
 # End of customisation functions
 
 # Customisation from command line
+
+process.source.delayReadingEventProducts = cms.untracked.bool(False)
 
 # Add early deletion of temporary data products to reduce peak memory need
 from Configuration.StandardSequences.earlyDeleteSettings_cff import customiseEarlyDelete

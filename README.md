@@ -13,7 +13,7 @@
    - FSGenPremix (CMSSW_14_0_22_patch1, `140X_mcRun3_2024_realistic_v26`): `mcm-scripts/step1_NPS-RunIII2024Summer24FSGenPremix-00047.sh`
    - MiniAODv6 (CMSSW_15_0_19_patch2, `150X_mcRun3_2024_realistic_v2`, era `Run3_2024_FastSim`): `mcm-scripts/step2_NPS-RunIII2024Summer24MiniAODv6-01155.sh`
    - NanoAODv15 (CMSSW_15_0_22, `150X_mcRun3_2024_realistic_v2`, era `Run3_2024_FastSim`): `mcm-scripts/step3_NPS-RunIII2024Summer24NanoAODv15-01155.sh`
-- Note: `condor_setup.py` still runs the old full-sim GS/DRPremix/MiniAOD/NanoAOD configs. It is not yet updated for the three fast-sim steps or the `tchannelDM` key.
+- `condor_setup.py` runs the three fast-sim steps (FSGenPremix, MiniAODv6, NanoAODv15) using the `NPS-RunIII2024Summer24*_cfg.py` files in the top directory. The `tchannelDM` grid points are mixed in the fragment, so each job gets a unique seed and lumi block instead of a per-gridpack argument.
 
 ### 2022
 - Full simulation scripts download from: [GEN-chain_Run3Summer22wmLHEGS_flowRun3Summer22DRPremix_flowRun3Summer22MiniAODv4_flowRun3Summer22NanoAODv12-00313](https://cms-pdmv-prod.web.cern.ch/mcm/chained_requests?prepid=GEN-chain_Run3Summer22wmLHEGS_flowRun3Summer22DRPremix_flowRun3Summer22MiniAODv4_flowRun3Summer22NanoAODv12-00313)

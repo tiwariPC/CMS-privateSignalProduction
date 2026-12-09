@@ -42,3 +42,16 @@ Thumbs.db
 
 # Dummy/temp
 dummyFile
+
+
+# CMSSW releases and McM test artifacts
+CMSSW_*/
+mcm-scripts/CMSSW_*/
+mcm-scripts/Configuration/
+mcm-scripts/voms_proxy.txt
+voms_proxy.txt
+*_test.sh
+
+# Condor generated files
+privateSignalProduction.sh
+privateSignalProduction.submit
