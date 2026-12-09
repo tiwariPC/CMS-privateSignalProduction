@@ -23,8 +23,10 @@ voms-proxy-init --voms cms --out $(pwd)/voms_proxy.txt --hours 4
 export X509_USER_PROXY=$(pwd)/voms_proxy.txt
 
 # Download fragment from McM
-curl -s -k https://cms-pdmv-prod.web.cern.ch/mcm/public/restapi/requests/get_fragment/NPS-RunIII2024Summer24FSGenPremix-00047 --retry 3 --create-dirs -o Configuration/GenProduction/python/NPS-RunIII2024Summer24FSGenPremix-00047-fragment.py
-[ -s Configuration/GenProduction/python/NPS-RunIII2024Summer24FSGenPremix-00047-fragment.py ] || exit $?;
+# curl -s -k https://cms-pdmv-prod.web.cern.ch/mcm/public/restapi/requests/get_fragment/NPS-RunIII2024Summer24FSGenPremix-00047 --retry 3 --create-dirs -o Configuration/GenProduction/python/NPS-RunIII2024Summer24FSGenPremix-00047-fragment.py
+# [ -s Configuration/GenProduction/python/NPS-RunIII2024Summer24FSGenPremix-00047-fragment.py ] || exit $?;
+
+install -D BBDM-tChannelDM-fastsim_Par-LO-5f_TuneCP5_13p6TeV_madgraph-pythia8-fragment.py Configuration/GenProduction/python/NPS-RunIII2024Summer24FSGenPremix-00047-fragment.py
 
 # Dump actual test code to a NPS-RunIII2024Summer24FSGenPremix-00047_test.sh file that can be run in Singularity
 cat <<'EndOfTestFile' > NPS-RunIII2024Summer24FSGenPremix-00047_test.sh
