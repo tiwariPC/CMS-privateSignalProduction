@@ -3,14 +3,17 @@
 ## MCM Info
 
 ### 2024
-- Campaign: `RunIII2024Summer24`
-- Gridpacks: `/eos/cms/store/group/phys_susy/sus-23-008/run3_2HDMa_typeII_bbdm_gridpacks_LHAID325300`
-   - GEN-SIM (CMSSW_14_0_22_patch1, `el8_amd64_gcc12`): `NPS-BBDM-RunIII2024Summer24GS_1_cfg.py`
-   - DRPremix step1 (CMSSW_14_0_21, `el8_amd64_gcc12`): `NPS-BBDM-RunIII2024Summer24DRPremix_1_cfg.py`
-   - DRPremix step2 (CMSSW_14_0_21, `el8_amd64_gcc12`): `NPS-BBDM-RunIII2024Summer24DRPremix_2_cfg.py`
-   - MiniAOD (CMSSW_15_0_4, `el8_amd64_gcc12`): `NPS-BBDM-RunIII2024Summer24MiniAODv6_1_cfg.py`
-   - NanoAOD (CMSSW_15_0_4, `el8_amd64_gcc12`): `NPS-BBDM-RunIII2024Summer24NanoAODv15_1_cfg.py`
-- Output file naming: `BBDM-2HDMa-fullsim_Par-LO-5f_TuneCP5_13p6TeV_madgraph-pythia8_NanoAODv15_${1}_${2}.root`
+- Campaign: `RunIII2024Summer24`, fast simulation, t-channel DM (tChannelDM, S3M `bbMET`)
+- Gridpacks: `tchannelDM` list in `gridpackList.py` (`LAMBDA >= 2p2`; `LAMBDA` 1p0, 1p5 and 2p0 are commented out). The earlier 2HDMa gridpacks are under the `2hdma` key: `/eos/cms/store/group/phys_susy/sus-23-008/run3_2HDMa_typeII_bbdm_gridpacks_LHAID325300`
+- Fragment: `mcm-scripts/BBDM-tChannelDM-fastsim_Par-LO-5f_TuneCP5_13p6TeV_madgraph-pythia8-fragment.py`
+   - One `grid_points` entry per gridpack, all with equal weight `grid_weight = 1.0 / len(grid_points)`
+   - Set `gridpack_dir` to where the tChannelDM gridpacks are installed (check before use)
+   - Regenerate the entries if `gridpackList.py` changes
+- McM steps (all `el8_amd64_gcc12`):
+   - FSGenPremix (CMSSW_14_0_22_patch1, `140X_mcRun3_2024_realistic_v26`): `mcm-scripts/step1_NPS-RunIII2024Summer24FSGenPremix-00047.sh`
+   - MiniAODv6 (CMSSW_15_0_19_patch2, `150X_mcRun3_2024_realistic_v2`, era `Run3_2024_FastSim`): `mcm-scripts/step2_NPS-RunIII2024Summer24MiniAODv6-01155.sh`
+   - NanoAODv15 (CMSSW_15_0_22, `150X_mcRun3_2024_realistic_v2`, era `Run3_2024_FastSim`): `mcm-scripts/step3_NPS-RunIII2024Summer24NanoAODv15-01155.sh`
+- Note: `condor_setup.py` still runs the old full-sim GS/DRPremix/MiniAOD/NanoAOD configs. It is not yet updated for the three fast-sim steps or the `tchannelDM` key.
 
 ### 2022
 - Full simulation scripts download from: [GEN-chain_Run3Summer22wmLHEGS_flowRun3Summer22DRPremix_flowRun3Summer22MiniAODv4_flowRun3Summer22NanoAODv12-00313](https://cms-pdmv-prod.web.cern.ch/mcm/chained_requests?prepid=GEN-chain_Run3Summer22wmLHEGS_flowRun3Summer22DRPremix_flowRun3Summer22MiniAODv4_flowRun3Summer22NanoAODv12-00313)
